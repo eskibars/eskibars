@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Show HN inbox</title>
+<meta name="claude:search" content="An infographic about the unsolicited cold emails that followed one Show HN post on Hacker News. It shows every email on a timeline by type of pitch, how fast the first ones arrived, who followed up, and a sortable table naming each company. Styled like a stark black, white and red newspaper graphic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a newspaper graphics-desk exhibit, dry and exact, letting the data do the shaming
+   IDEA a mail server's delivery log printed as a timetable: every message a stop on its sender's line
+   PICTURE swimlane timeline, one thin track per sender grouped by pitch type, dots for each email, red for follow-ups
+   COLOUR white ground, black ink, signal red for follow-ups and broken promises, one grey; night #0e0e0e
+   TYPE Archivo wide 800 for figures and titles + Archivo for text
+   LAYOUT finding and figure row across the top, full-width timeline below; then bars beside the arrival curve; then the table */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f1f1f1);--mute:light-dark(#6b6b6b,#9a9a9a);--rule:light-dark(#d9d9d9,#2c2c2c);--red:light-dark(#e4002b,#ff4d5e);--soft:light-dark(#f4f4f4,#181818)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px);max-width:22ch}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:8px}
+.top{border-top:8px solid var(--ink)}
+.lede{font-size:17px;max-width:68ch;margin:14px 0 0}
+.lede a,.foot a{color:inherit}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink);margin-top:28px}
+.figs div{padding:12px 16px 10px 0;border-bottom:1px solid var(--rule)}
+.figs b{display:block;font-stretch:112%;font-weight:800;font-size:clamp(30px,3.4vw,44px);line-height:1.05;white-space:nowrap}
+.figs b.r{color:var(--red)}
+.figs span{font-size:14px;color:var(--mute)}
+.fig{position:relative}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Archivo,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .m{fill:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--mute);margin:18px 0 6px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--ink)}
+.key i.f{background:var(--red)}.key i.n{background:var(--bg);border:3px solid var(--red)}.key i.o{background:var(--bg);border:1.5px solid var(--mute)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.35;padding:7px 9px;max-width:260px;opacity:0;transition:opacity .1s;z-index:2}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.bars{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:10px 12px;align-items:center}
+.bars .l{font-size:15px}
+.bars .t{height:18px;background:var(--soft)}
+.bars .t div{height:100%;background:var(--ink);border-radius:0 4px 4px 0}
+.bars .v{font-size:14px;color:var(--mute);white-space:nowrap;text-align:right}
+.bars .v b{color:var(--ink);font-size:16px}
+.alt{background:var(--soft)}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:0 32px;margin-top:8px}
+.names div{border-top:1px solid var(--rule);padding:12px 0}
+.names q{font-stretch:112%;font-weight:700;font-size:19px;line-height:1.2;display:block}
+.names span{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:700;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0;white-space:nowrap}
+th button{font:inherit;color:inherit;background:none;border:0;padding:6px 0;cursor:pointer;min-height:36px}
+th button:focus-visible{outline:2px solid var(--red)}
+th button::after{content:" ↕";color:var(--mute)}
+td{border-bottom:1px solid var(--rule);padding:10px 10px 10px 0;vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td .d{display:block;font-size:13px;color:var(--mute)}
+.co{font-weight:700}
+.tag{display:inline-block;font-size:12.5px;border:1px solid var(--rule);padding:1px 6px;margin:0 4px 4px 0;white-space:nowrap}
+.tag.r{border-color:var(--red);color:var(--red)}
+.note{color:var(--mute);font-size:14px;display:block;margin-top:4px;max-width:60ch}
+.foot{font-size:14px;color:var(--mute);max-width:80ch}
+.foot p{margin:0 0 10px}
+@media(min-width:1000px){.figs{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;flex:none}.stack td.w{display:block;text-align:left}.stack td.w::before{display:block}}
+@media(prefers-reduced-motion:reduce){.tip{transition:none}}
+</style>
+</head>
+<body>
+<section class="band top"><div class="wrap">
+<h1 id="h1">A Show HN with 2 points and no comments got 60 cold emails</h1>
+<p class="lede">On 30 November 2026 I posted <a href="https://news.ycombinator.com/item?id=50694644">a Show HN for ZeroQuarry</a>. Two people upvoted it. Nobody commented. Over the next eleven days, my inbox filled with pitches, many of them naming the post itself. Not one sender said they had tried the product. This is every one of them, on one timeline.</p>
+<div class="figs" id="figs"></div>
+<div class="key"><span><i></i>First email</span><span><i class="f"></i>Follow-up</span><span><i class="n"></i>Emailed again after I said no</span><span><i class="o"></i>Their reply after I answered</span></div>
+<div class="fig" id="tl"><svg id="tls" role="img" aria-label="Timeline of every cold email after the Show HN post, one line per sender, grouped by type of pitch"></svg><div class="tip" id="tip"></div></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>Directory sites and website "fixes" led the pile</h2>
+<p class="sub">Senders by pitch type, and the emails they sent</p>
+<div class="bars" id="bars"></div>
+</div>
+<div>
+<h2 id="h2c">Half of them had written within 42 hours</h2>
+<p class="sub">Senders who had made first contact, by hours since the post went up</p>
+<div class="fig" id="cu" style="height:300px"><svg id="cus" role="img" aria-label="Cumulative count of senders by hours since the post"></svg></div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Eight of them didn't know what the product was called</h2>
+<p class="sub">It's called ZeroQuarry. Here is what they called it instead, mostly the title of the HN post</p>
+<div class="names" id="names"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Every company that emailed</h2>
+<p class="sub" id="tsub">Sorted by how soon after the post they first wrote. Select a column heading to re-sort.</p>
+<div class="scroll"><table class="stack" id="tb"><thead><tr>
+<th><button data-s="name">Company</button></th><th>Pitch</th><th><button data-s="first">First email after post</button></th><th><button data-s="n">Emails</button></th><th>What gave it away</th>
+</tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band alt"><div class="wrap foot">
+<p><b>How this was counted.</b> Every message in my inbox that arrived unsolicited after the post, grouped by sender organisation (two Empyre staff count as one sender). Times are UTC from each message's Date header; where only a quoted copy survived, the time comes from the quote header and is marked approximate. Four senders' first emails were not in the set I kept: their later "nudges" are counted, but those first emails are not, so the true total is a little higher.</p>
+<p><b>Not shamed here.</b> The five people asking to be hired are counted but not named, because they are individuals, not companies. Two senders made a pitch that was relevant enough that I replied in earnest (a startup-perks platform and an inference provider); they are counted but left out of the table.</p>
+<p><b>If you send these.</b> A reply that says "no" is unpaid work for me. A first line that names your own product category is not research. If you want a founder's attention, use the free trial, then write to them by hand.</p>
+</div></section>
+
+<script>
+{
+const D={"post": {"id": 50694644, "title": "Show HN: Teaching agents your secure development practices over MCP", "time": "2026-11-30T01:39:00Z", "points": 2, "comments": 0}, "categories": {"hire": "Hire me", "directory": "We listed you / directories / SEO", "website": "Your website needs our design, copy or video", "growth": "Let us run your growth & GTM", "services": "Buy our dev, infra or AI services", "promo": "Sponsorships, paid reviews & perks", "security": "Selling security to a security company"}, "senders": [{"name": "Job seeker #1", "anon": true, "domain": "gmail.com", "cat": "hire", "emails": [{"t": "2026-11-30T03:51Z", "k": "initial"}]}, {"name": "ClipWall", "domain": "reglane.com", "cat": "services", "optout": true, "emails": [{"t": "2026-11-30T06:16Z", "k": "initial"}]}, {"name": "LaunchIt", "domain": "launchit.fast", "cat": "directory", "optout": true, "note": "Opened with our Ahrefs Domain Rating (0.2/100).", "emails": [{"t": "2026-11-30T07:25Z", "k": "initial"}]}, {"name": "Startup Grants India", "domain": "startupgrantsindia.com", "cat": "promo", "engaged": true, "note": "Asked for an affiliate deal. I said yes to a discount code. The one email that went anywhere.", "emails": [{"t": "2026-11-30T07:51Z", "k": "initial"}, {"t": "2026-12-02T09:38Z", "k": "reply"}]}, {"name": "Seeto AI", "domain": "seeto.ai", "cat": "growth", "note": "Sent an unrequested 61/100 score for my website, then pitched a competitor-analysis product.", "emails": [{"t": "2026-11-30T09:43Z", "k": "initial"}]}, {"name": "Heaven Studioads", "domain": "gmail.com", "cat": "website", "hn": true, "misname": "Teaching agents your secure develop", "note": "Two emails two hours apart. One called the product \"Teaching agents your secure develop\", the other \"Zero Quarry\".", "emails": [{"t": "2026-11-30T10:23Z", "k": "initial"}, {"t": "2026-11-30T12:25Z", "k": "followup"}]}, {"name": "Breakout Labs", "domain": "breakoutlabs.digital", "cat": "growth", "hn": true, "optout": true, "note": "Admitted the irony of a stranger's cold email, then sent a follow-up anyway.", "emails": [{"t": "2026-11-30T12:43Z", "k": "initial"}, {"t": "2026-12-04T02:01Z", "k": "followup"}]}, {"name": "DropPrism Studio", "domain": "gmail.com", "cat": "website", "hn": true, "called_out": true, "note": "Offered to audit my landing page and send a free \"anti-slop rules pack\".", "emails": [{"t": "2026-11-30T14:07Z", "k": "initial"}]}, {"name": "LaunchNest", "domain": "launchnest.io", "cat": "directory", "optout": true, "misname": "Teaching agents your secure development practices over MCP", "note": "Created a listing for the HN post title, not the product, and asked me to claim it.", "emails": [{"t": "2026-11-30T14:11Z", "k": "initial"}]}, {"name": "BuildGrow", "domain": "trybuildgrow.com", "cat": "growth", "pre_hn": true, "note": "Already 2 emails into a sequence before the Show HN went up. The third arrived the same day.", "emails": [{"t": "2026-11-23T14:16Z", "k": "initial", "approx": true}, {"t": "2026-11-26T14:10Z", "k": "followup", "approx": true}, {"t": "2026-11-30T14:12Z", "k": "followup"}]}, {"name": "Mybzz", "domain": "brands.mybzz.com", "cat": "directory", "optout": true, "misname": "Teaching agents your secure development practices over MCP", "note": "Follow-up arrived exactly 7 days later, to the minute.", "emails": [{"t": "2026-11-30T14:18Z", "k": "initial"}, {"t": "2026-12-07T14:18Z", "k": "followup"}]}, {"name": "Empyre", "domain": "empyre.dev", "cat": "growth", "hn": true, "optout": true, "called_out": true, "apologized": true, "after_no": true, "note": "Promised I'd never hear from them again if I said no. I said no. A different Empyre sender emailed again 2½ days later.", "emails": [{"t": "2026-11-30T16:03Z", "k": "initial"}, {"t": "2026-12-04T14:31Z", "k": "after_no"}, {"t": "2026-12-04T22:05Z", "k": "apology"}]}, {"name": "RealMarket Labs", "domain": "novapactlab.co", "cat": "growth", "note": "Offered to sell my product to compliance buyers in Brazil. Follow-up: \"did you have a chance to check my previous email?\"", "emails": [{"t": "2026-11-30T16:08Z", "k": "initial"}, {"t": "2026-12-04T17:26Z", "k": "followup"}]}, {"name": "narrator.systems", "domain": "gmail.com", "cat": "promo", "hn": true, "optout": true, "note": "A \"free mini-review\" that leads to a $300 paid review. Sent a nudge, then a \"last note\".", "emails": [{"t": "2026-12-01T03:05Z", "k": "initial", "approx": true}, {"t": "2026-12-02T21:26Z", "k": "followup", "approx": true}, {"t": "2026-12-05T11:04Z", "k": "followup"}]}, {"name": "neek24", "domain": "neek24.com", "cat": "website", "hn": true, "called_out": true, "emails": [{"t": "2026-12-01T08:28Z", "k": "initial"}]}, {"name": "one/dps", "domain": "onedps.studio", "cat": "website", "called_out": true, "emails": [{"t": "2026-12-01T08:43Z", "k": "initial"}]}, {"name": "Submi", "domain": "listwithsubmi.com", "cat": "directory", "hn": true, "misname": "Teaching agents your secure development practices over MCP", "note": "Opened with \"Yoo\". 100 directory listings for $99.", "emails": [{"t": "2026-12-01T11:14Z", "k": "initial"}]}, {"name": "Windrose Labs", "domain": "causalith.com", "cat": "security", "hn": true, "optout": true, "note": "Offered to red-team the AI agent of an AI security-testing company.", "emails": [{"t": "2026-12-01T14:14Z", "k": "initial"}, {"t": "2026-12-07T16:58Z", "k": "followup"}]}, {"name": "Firecrawl", "domain": "firecrawlscrape.com", "cat": "services", "called_out": true, "misname": "Skills over MCP", "note": "Called the product \"Skills over MCP\", which is the name of the feature launch. Sent from firecrawlscrape.com, not the main firecrawl.dev domain.", "emails": [{"t": "2026-12-01T14:15Z", "k": "initial"}]}, {"name": "StunList", "domain": "agentmail.to", "cat": "directory", "called_out": true, "note": "Signed \"Sent via AgentMail\". Offered to host an /llms.txt for a site that already has one. Also offered 3 USDC per referral.", "emails": [{"t": "2026-12-01T14:19Z", "k": "initial"}]}, {"name": "MentionAgent", "domain": "mentionagenthub.com", "cat": "directory", "hn": true, "optout": true, "note": "Wrote a pitch I could send to a blogger myself.", "emails": [{"t": "2026-12-01T15:49Z", "k": "initial"}]}, {"name": "PackDemo", "domain": "packdemo.com", "cat": "website", "hn": true, "called_out": true, "apologized": true, "note": "Built the whole pitch around ZQC-281, a placeholder case ID from the homepage demo.", "emails": [{"t": "2026-12-01T17:31Z", "k": "initial"}, {"t": "2026-12-02T01:38Z", "k": "apology"}]}, {"name": "\"Flat-rate AI support desk\"", "domain": "gmail.com", "cat": "services", "note": "Offered to automate customer support for a security tool. The follow-up was \"floating this back to the top of your inbox\".", "emails": [{"t": "2026-12-01T19:40Z", "k": "initial"}, {"t": "2026-12-05T14:18Z", "k": "followup"}]}, {"name": "Job seeker #2", "anon": true, "domain": "gmail.com", "cat": "hire", "emails": [{"t": "2026-12-02T09:01Z", "k": "initial", "approx": true}, {"t": "2026-12-05T09:00Z", "k": "followup"}]}, {"name": "Sellion", "domain": "sellion.ai", "cat": "growth", "emails": [{"t": "2026-12-03T05:50Z", "k": "initial"}]}, {"name": "Cybox", "domain": "cybox.uk", "cat": "security", "called_out": true, "note": "A website-security audit sent to a security company. Its footer template got filled with a headline scraped from my site, mid-sentence.", "emails": [{"t": "2026-12-03T07:56Z", "k": "followup", "prior_unseen": true}]}, {"name": "@aapakari", "domain": "proton.me", "cat": "promo", "hn": true, "note": "Paid review videos: $150 for a post, $250 for a clip.", "emails": [{"t": "2026-12-03T11:38Z", "k": "followup", "prior_unseen": true}, {"t": "2026-12-07T12:59Z", "k": "followup"}]}, {"name": "SendPulse", "domain": "sendpulse.ai", "cat": "promo", "hn": true, "optout": true, "called_out": true, "note": "The email opened \"Congrats on\" and stopped there. I replied \"Thanks for your congrats on.\" Their answer: \"Thank you for getting back to me!\"", "emails": [{"t": "2026-12-03T14:00Z", "k": "initial"}, {"t": "2026-12-04T10:20Z", "k": "reply"}, {"t": "2026-12-04T13:12Z", "k": "reply"}]}, {"name": "suprboring", "domain": "hisanzee.com", "cat": "website", "called_out": true, "emails": [{"t": "2026-12-04T03:46Z", "k": "initial"}, {"t": "2026-12-10T10:00Z", "k": "followup"}]}, {"name": "GuardSpine", "domain": "guardspine.ai", "cat": "security", "optout": true, "called_out": true, "apologized": true, "emails": [{"t": "2026-12-04T03:56Z", "k": "initial"}, {"t": "2026-12-04T14:08Z", "k": "apology"}]}, {"name": "NewToolsWeekly", "domain": "newtoolsweekly.com", "cat": "directory", "optout": true, "misname": "Teaching agents your secure development practices over MCP", "emails": [{"t": "2026-12-04T11:12Z", "k": "initial"}]}, {"name": "BuildZero", "domain": "gmail.com", "cat": "services", "optout": true, "emails": [{"t": "2026-12-05T05:25Z", "k": "initial"}]}, {"name": "NOVA Cloud", "domain": "ripplewarm.org", "cat": "services", "emails": [{"t": "2026-12-05T21:24Z", "k": "initial"}]}, {"name": "OuttaDHook", "domain": "gmail.com", "cat": "website", "hn": true, "note": "Pointed out that my Show HN had \"no replies yet\".", "emails": [{"t": "2026-12-06T10:19Z", "k": "initial"}]}, {"name": "Job seeker #3", "anon": true, "domain": "gmail.com", "cat": "hire", "note": "The only sender who built a demo for this specific product.", "emails": [{"t": "2026-12-07T14:30Z", "k": "initial"}]}, {"name": "SaaS Outpost", "domain": "updates.saasoutpost.com", "cat": "directory", "emails": [{"t": "2026-12-07T14:13Z", "k": "initial"}]}, {"name": "Ordinal", "domain": "ordinal.run", "cat": "services", "optout": true, "note": "Sells an AI-written \"Architecture Dossier\" delivered in about 30 minutes.", "emails": [{"t": "2026-12-07T15:03Z", "k": "initial"}]}, {"name": "Flash Cash", "domain": "flashcash.dev", "cat": "promo", "note": "YouTube sponsorship. Past sponsors listed include Polymarket and Pump.fun.", "emails": [{"t": "2026-12-07T21:00Z", "k": "initial"}]}, {"name": "LaunchFirst", "domain": "joincleanoctave.com", "cat": "growth", "emails": [{"t": "2026-12-07T21:24Z", "k": "initial"}]}, {"name": "IteraCompute", "domain": "iteracompute.com", "cat": "services", "optout": true, "called_out": true, "emails": [{"t": "2026-12-08T10:48Z", "k": "followup", "prior_unseen": true}]}, {"name": "directree", "domain": "joindirectree.com", "cat": "directory", "misname": "Continuous security testing that proves every finding", "note": "Its AI listed the product under a homepage headline instead of the product name.", "emails": [{"t": "2026-12-09T08:38Z", "k": "initial"}]}, {"name": "\"Second launch\" consultant", "domain": "gmail.com", "cat": "website", "hn": true, "optout": true, "misname": "Teaching agents your secure development practices over MCP", "note": "Opened by pointing out that the Show HN got 2 points.", "emails": [{"t": "2026-12-09T16:20Z", "k": "initial"}]}, {"name": "Morse", "domain": "askmorse.ai", "cat": "services", "engaged": true, "note": "Uncensored-model inference. On topic enough that I gave a real answer.", "emails": [{"t": "2026-12-09T17:40Z", "k": "initial"}]}, {"name": "trycycleoctave.com", "domain": "trycycleoctave.com", "cat": "services", "called_out": true, "note": "Builds AI for professional athletes. Pitched building custom AI for the security teams I serve.", "emails": [{"t": "2026-12-09T21:24Z", "k": "initial"}]}, {"name": "Job seeker #4", "anon": true, "domain": "gmail.com", "cat": "hire", "hn": true, "called_out": true, "apologized": true, "emails": [{"t": "2026-12-10T02:03Z", "k": "initial"}, {"t": "2026-12-11T00:08Z", "k": "apology"}]}, {"name": "Maison MV", "domain": "gmail.com", "cat": "website", "optout": true, "emails": [{"t": "2026-12-10T08:31Z", "k": "followup", "prior_unseen": true}]}, {"name": "IndieShip", "domain": "indieship.online", "cat": "directory", "hn": true, "called_out": true, "note": "Offered to list me on \"Hacker News\" as a directory, in reply to my Hacker News post.", "emails": [{"t": "2026-12-10T11:55Z", "k": "initial"}]}, {"name": "Job seeker #5", "anon": true, "domain": "gmail.com", "cat": "hire", "hn": true, "called_out": true, "apologized": true, "emails": [{"t": "2026-12-10T17:41Z", "k": "initial"}, {"t": "2026-12-10T20:34Z", "k": "apology"}]}]};
+const P=Date.parse(D.post.time),H=36e5;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short={hire:'Hire me',directory:'Directories & SEO',website:'Website & video fixes',growth:'Growth & GTM',services:'Dev, infra & AI',promo:'Sponsors & perks',security:'Security, to a security co.'};
+const S=D.senders.map(s=>{const em=s.emails.map(e=>({...e,h:(Date.parse(e.t)-P)/H}));const un=em.filter(e=>['initial','followup','after_no'].includes(e.k));const post=un.filter(e=>e.h>0);return {...s,em,un,post,first:post.length?post[0].h:1e9,n:post.length,fu:em.filter(e=>e.k!=='initial'&&e.k!=='reply'&&e.k!=='apology'&&e.h>0).length}});
+const total=S.reduce((a,s)=>a+s.n,0);
+const fmt=h=>h<48?`${Math.floor(h)}h ${String(Math.round(h%1*60)).padStart(2,'0')}m`:`${(h/24).toFixed(1)} days`;
+const firsts=S.filter(s=>!s.pre_hn&&s.em[0].k==='initial').map(s=>s.first).sort((a,b)=>a-b);
+const med=firsts[Math.floor(firsts.length/2)];
+const last=Math.max(...S.flatMap(s=>s.post.map(e=>e.h)));
+document.getElementById('h1').textContent=`A Show HN with ${D.post.points} points and no comments got ${total} cold emails`;
+document.getElementById('h2c').textContent=`Half of them had written within ${Math.round(med)} hours`;
+const figs=[[total,'cold emails in 11 days',1],[S.length,'senders'],[fmt(firsts[0]),'until the first one arrived'],[S.filter(s=>s.fu>0||s.em.some(e=>e.prior_unseen)).length,'sent follow-ups'],[S.filter(s=>s.optout).length,'told me to reply "no" to make it stop'],[D.post.points,'upvotes on the post']];
+document.getElementById('figs').innerHTML=figs.map(f=>`<div><b class="${f[2]?'r':''}">${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('');
+
+/* timeline */
+const cats=Object.keys(D.categories).map(k=>({k,s:S.filter(s=>s.cat===k).sort((a,b)=>a.first-b.first)})).sort((a,b)=>b.s.length-a.s.length);
+const tl=document.getElementById('tl'),svg=document.getElementById('tls'),tip=document.getElementById('tip');
+let pts=[];
+const draw=()=>{
+ const W=tl.clientWidth,nar=W<620,tr=nar?9:11,gap=nar?30:22,L=nar?8:190,R=12,T=34,B=30;
+ let y=T,rows='',lanes='';
+ const X=h=>L+(W-L-R)*Math.max(0,h)/(11*24);
+ const step=(W-L-R)/11<52?2:1;let ax='';for(let d=0;d<=11;d++){const x=X(d*24);ax+=`<line x1="${x}" x2="${x}" y1="${T-6}" y2="__B__" stroke="var(--rule)"/>`;if(d%step===0&&d<11)ax+=`<text x="${x}" y="__BT__" text-anchor="${d===0?'start':'middle'}" class="m">${d===0?'post':'day '+d}</text>`}
+ pts=[];
+ for(const c of cats){
+  if(nar){y+=18;lanes+=`<text x="${L}" y="${y-6}" font-weight="700">${esc(short[c.k])}</text>`}
+  else lanes+=`<text x="${L-14}" y="${y+tr*c.s.length/2+4}" text-anchor="end" font-weight="700">${esc(short[c.k])}</text><text x="${L-14}" y="${y+tr*c.s.length/2+20}" text-anchor="end" class="m">${c.s.length} sender${c.s.length>1?'s':''}</text>`;
+  lanes+=`<rect x="${L}" y="${y-2}" width="${W-L-R}" height="${tr*c.s.length+4}" fill="var(--soft)"/>`;
+  for(const s of c.s){const cy=y+tr/2,vis=s.em.filter(e=>e.h>0);
+   if(vis.length>1)rows+=`<line x1="${X(vis[0].h)}" x2="${X(vis[vis.length-1].h)}" y1="${cy}" y2="${cy}" stroke="var(--mute)" stroke-width="1.5"/>`;
+   if(s.pre_hn)rows+=`<line x1="${L}" x2="${X(vis[0].h)}" y1="${cy}" y2="${cy}" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="2 3"/>`;
+   for(const e of vis){const x=X(e.h),r=nar?3.4:4.2;
+    rows+=e.k==='initial'?`<circle cx="${x}" cy="${cy}" r="${r}" fill="var(--ink)"/>`:e.k==='followup'?`<circle cx="${x}" cy="${cy}" r="${r}" fill="var(--red)"/>`:e.k==='after_no'?`<circle cx="${x}" cy="${cy}" r="${r+.5}" fill="var(--bg)" stroke="var(--red)" stroke-width="3"/>`:`<circle cx="${x}" cy="${cy}" r="${r-.6}" fill="var(--bg)" stroke="var(--mute)" stroke-width="1.5"/>`;
+    pts.push({x,y:cy,s,e})}
+   y+=tr}
+  y+=gap}
+ y-=gap;const Ht=y+B;tl.style.height=Ht+'px';
+ const px=X(0);
+ svg.innerHTML=ax.replaceAll('__BT__',y+20).replaceAll('__B__',y+4)+lanes+rows+`<line x1="${px}" x2="${px}" y1="${T-14}" y2="${y+4}" stroke="var(--red)" stroke-width="2"/><text x="${px+6}" y="${T-14}" fill="var(--red)" style="fill:var(--red)" font-weight="700">Show HN posted · ${D.post.points} points, ${D.post.comments} comments</text>`;
+};
+const tl_ro=new ResizeObserver(draw);tl_ro.observe(tl);
+const kind={initial:'First email',followup:'Follow-up',after_no:'Emailed again after I said no',reply:'Reply to my answer',apology:'Apology after I called it out'};
+tl.addEventListener('pointermove',ev=>{const b=tl.getBoundingClientRect(),mx=ev.clientX-b.left,my=ev.clientY-b.top;let best=null,bd=14;for(const p of pts){const d=Math.hypot(p.x-mx,p.y-my);if(d<bd){bd=d;best=p}}
+ if(!best){tip.style.opacity=0;return}
+ tip.innerHTML=`<b>${esc(best.s.name)}</b><br>${esc(kind[best.e.k])}${best.e.prior_unseen?' (earlier email not kept)':''}<br>${esc(fmt(best.e.h))} after the post${best.e.approx?' (approx.)':''}`;
+ const tx=Math.min(best.x+12,b.width-270);tip.style.left=Math.max(0,tx)+'px';tip.style.top=(best.y+12)+'px';tip.style.opacity=1});
+tl.addEventListener('pointerleave',()=>tip.style.opacity=0);
+
+/* bars */
+const mx=Math.max(...cats.map(c=>c.s.length));
+document.getElementById('bars').innerHTML=cats.map(c=>`<span class="l">${esc(D.categories[c.k])}</span><div class="t"><div style="width:${c.s.length/mx*100}%"></div></div><span class="v"><b>${c.s.length}</b> · ${c.s.reduce((a,s)=>a+s.n,0)} emails</span>`).join('');
+
+/* cumulative */
+const cu=document.getElementById('cu'),cs=document.getElementById('cus');
+const drawC=()=>{const W=cu.clientWidth,Hh=cu.clientHeight,L=34,R=14,T=14,B=28,n=firsts.length;
+ const X=h=>L+(W-L-R)*h/(11*24),Y=v=>T+(Hh-T-B)*(1-v/n);
+ let d=`M${X(0)},${Y(0)}`;firsts.forEach((h,i)=>{d+=`H${X(h)}V${Y(i+1)}`});d+=`H${X(264)}`;
+ let g='';for(const v of [0,10,20,30,40])if(v<=n)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" class="m">${v}</text>`;
+ for(let k=0;k<=11;k+=W<520?4:2)g+=`<text x="${X(k*24)}" y="${Hh-8}" text-anchor="${k===0?'start':'middle'}" class="m">${k===0?'0':k*24+'h'}</text>`;
+ const mxp=X(med),myp=Y(Math.floor(n/2)+1);
+ cs.innerHTML=g+`<path d="${d}V${Y(0)}H${X(0)}Z" fill="var(--soft)"/><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="${mxp}" cy="${myp}" r="5" fill="var(--red)"/><text x="${mxp+10}" y="${myp+18}">half by ${Math.round(med)}h</text><text x="${X(264)}" y="${Y(n)-8}" text-anchor="end">${n} senders</text>`};
+const cu_ro=new ResizeObserver(drawC);cu_ro.observe(cu);
+
+/* names */
+const nm={};S.filter(s=>s.misname).forEach(s=>(nm[s.misname]=nm[s.misname]||[]).push(s.name));
+document.getElementById('names').innerHTML=Object.entries(nm).sort((a,b)=>b[1].length-a[1].length).map(([k,v])=>`<div><q>${esc(k)}</q><span>${esc(v.join(', '))}</span></div>`).join('')+`<div><q>Zero Quarry</q><span>Heaven Studioads, in its second email</span></div>`;
+
+/* table */
+const T=S.filter(s=>!s.anon&&!s.engaged);
+document.getElementById('tsub').textContent=`${T.length} companies and freelancers, sorted by how soon after the post they first wrote. Select a column heading to re-sort.`;
+const tags=s=>[s.after_no&&['Emailed again after "no"',1],s.pre_hn&&['Already emailing before the post',1],s.fu>0&&[`${s.fu} follow-up${s.fu>1?'s':''}`,1],s.em.some(e=>e.prior_unseen)&&['Follow-up to an earlier email',1],s.misname&&['Got the product name wrong'],s.optout&&['"Reply no to stop"'],s.hn&&['Named the Show HN'],s.called_out&&['I called it out'],s.apologized&&['Apologised']].filter(Boolean);
+let key='first',dir=1;
+const tb=document.querySelector('#tb tbody');
+const render=()=>{const r=[...T].sort((a,b)=>(key==='name'?a.name.localeCompare(b.name):a[key]-b[key])*dir);
+ tb.innerHTML=r.map(s=>`<tr><td data-l="Company"><span class="co">${esc(s.name)}</span><span class="d">${esc(s.domain)}</span></td><td data-l="Pitch">${esc(short[s.cat])}</td><td class="n" data-l="First email after post">${s.first>1e8?'–':esc(fmt(s.first))}${s.em.some(e=>e.approx&&e.h>0&&e.h===s.first)?' ~':''}</td><td class="n" data-l="Emails">${s.n}${s.em.some(e=>e.prior_unseen)?'+':''}</td><td class="w" data-l="What gave it away">${tags(s).map(t=>`<span class="tag${t[1]?' r':''}">${esc(t[0])}</span>`).join('')}${s.note?`<span class="note">${esc(s.note)}</span>`:''}</td></tr>`).join('')};
+document.querySelectorAll('th button').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.s;dir=k===key?-dir:(k==='n'?-1:1);key=k;render()}));
+render();
+}
+</script>
+</body>
+</html>
